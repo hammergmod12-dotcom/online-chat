@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MiniChat</title>
+  <style>
+    #chat { border:1px solid #000; height:300px; overflow:auto; padding:5px; margin-bottom:5px; }
+    #input { width:70%; }
+    button { width:25%; }
+  </style>
+</head>
+<body>
+  <h2>MiniChat</h2>
+  <div id="chat"></div>
+  <input type="text" id="input" placeholder="Írj valamit...">
+  <button onclick="sendMessage()">Küldés</button>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    // Ide másold a Firebase configot
+    const firebaseConfig = {
+  apiKey: "AIzaSyALCOP0o4FdGxInD6RqFpUK3F6lz1C6K-E",
+  authDomain: "minichat-2696e.firebaseapp.com",
+  databaseURL: "https://minichat-2696e-default-rtdb.firebaseio.com",
+  projectId: "minichat-2696e",
+  storageBucket: "minichat-2696e.firebasestorage.app",
+  messagingSenderId: "686862484946",
+  appId: "1:686862484946:web:33b9d4db27619d6367340b",
+  measurementId: "G-L1HXECBQX8"
+};
+
+    // Firebase inicializálása
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const chatDiv = document.getElementById('chat');
+
+    // Üzenetek figyelése
+    db.ref('messages').on('child_added', snapshot => {
+      const msg = document.createElement('div');
+      msg.textContent = snapshot.val();
+      chatDiv.appendChild(msg);
+      chatDiv.scrollTop = chatDiv.scrollHeight;
+    });
+
+    // Üzenet küldése
+    function sendMessage() {
+      const input = document.getElementById('input');
+      if(input.value.trim() === '') return;
+      db.ref('messages').push("Te: " + input.value);
+      input.value = '';
+    }
+  </script>
+</body>
+</html>
